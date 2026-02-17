@@ -1,0 +1,38 @@
+services:
+  webapp:
+    build: .
+    container_name: iris-webapp
+    ports:
+      - "5000:5000"
+    environment:
+      REDIS_HOST: redis
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - ml-network
+
+  redis:
+    image: redis:alpine
+    container_name: iris-redis
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    networks:
+      - ml-network
+
+volumes:
+  redis-data:
+
+networks:
+  ml-network:
+    driver: bridge
